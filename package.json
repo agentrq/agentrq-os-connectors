@@ -2,7 +2,7 @@
   "name": "agentrq-os-connectors",
   "private": true,
   "type": "module",
-  "description": "The public index of AgentRQ connectors, rebuilt daily from the agentrq-connector GitHub topic.",
+  "description": "The public index of AgentRQ connectors, rebuilt daily from the meshersh-connector GitHub topic.",
   "license": "Apache-2.0",
   "engines": {
     "node": ">=20"
