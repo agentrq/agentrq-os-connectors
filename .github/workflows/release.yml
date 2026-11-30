@@ -32,11 +32,13 @@ on:
       - 'scripts/manifest.mjs'
       - '.github/workflows/release.yml'
   # Or release from the Actions tab; the tag is created at the selected commit.
+  # Auto-merge dispatches it without a tag (automerge.yml), which tags it the
+  # way a push to main does.
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag to release, e.g. v0.2.0'
-        required: true
+        description: 'Tag to release, e.g. v0.2.0 (empty: v<date>-<commit>)'
+        required: false
   # A pull request that changes a connector builds it against the real SDK too,
   # so one that only compiles against the test double is caught before release.
   pull_request:
@@ -116,7 +118,7 @@ jobs:
           case "$GITHUB_EVENT_NAME:$GITHUB_REF_TYPE" in
             push:tag) tag="$GITHUB_REF_NAME" ;;
             push:branch) tag="v$(date -u +%Y.%m.%d)-${GITHUB_SHA::7}" ;;
-            *) tag="$INPUT_TAG" ;;
+            *) tag="${INPUT_TAG:-v$(date -u +%Y.%m.%d)-${GITHUB_SHA::7}}" ;;
           esac
           # Drafted first and published once every asset is up: the catalogue
           # reads only the latest release, and one caught half-uploaded would
