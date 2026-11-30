@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Auto-merge dispatches it after a merge (automerge.yml).
+  workflow_dispatch:
 
 jobs:
   test:
