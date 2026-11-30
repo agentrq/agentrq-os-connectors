@@ -6,9 +6,9 @@
  * The public connector catalogue, and how it is built.
  *
  * A connector is an MCP server compiled to a wasm component, published by adding
- * the `agentrq-connector` topic to a GitHub repository and attaching the
+ * the `meshersh-connector` topic to a GitHub repository and attaching the
  * component to a release. A remote MCP server is published the same way under
- * `agentrq-remote-connector`. Anyone may publish either; there is no registry to
+ * `meshersh-remote-connector`. Anyone may publish either; there is no registry to
  * run and nobody arbitrating a namespace, which is why a row carries an owner, a
  * star count and a licence rather than a badge. **Discovery is not endorsement.**
  *
@@ -55,10 +55,10 @@ import {
 export { INDEX_FILE, MANIFEST_FILE, REMOTE_FILE, ACCEPTED_LICENSES }
 
 /** The topic that makes a repository findable as a wasm connector. */
-export const CATALOG_TOPIC = 'agentrq-connector'
+export const CATALOG_TOPIC = 'meshersh-connector'
 
 /** The topic for a repository that publishes a remote MCP server instead. */
-export const REMOTE_TOPIC = 'agentrq-remote-connector'
+export const REMOTE_TOPIC = 'meshersh-remote-connector'
 
 export const TOPICS = [CATALOG_TOPIC, REMOTE_TOPIC]
 

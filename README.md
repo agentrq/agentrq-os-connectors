@@ -3,9 +3,9 @@
 The public catalogue of [AgentRQ](https://agentrq.com) connectors.
 
 A **connector** is an MCP server compiled to a wasm component. You publish one by
-adding the **`agentrq-connector`** topic to a public GitHub repository, committing
+adding the **`meshersh-connector`** topic to a public GitHub repository, committing
 a `manifest.json`, and attaching the component to a release. A **remote MCP
-server** is published the same way under **`agentrq-remote-connector`**, with a
+server** is published the same way under **`meshersh-remote-connector`**, with a
 `remote-connector.json` instead.
 
 There is no registry to apply to, no submission form, and nobody arbitrating a
@@ -45,7 +45,7 @@ fields are spelled GitHub's way — snake_case, nullable — and **must not chan
   "owner": { "avatar_url": "https://avatars.githubusercontent.com/u/1" },
   "license": { "spdx_id": "MIT" },
   "pushed_at": "2026-10-09T00:00:00Z",
-  "topics": ["agentrq-connector", "gmail"],
+  "topics": ["meshersh-connector", "gmail"],
   "private": false
 }
 ```
@@ -205,7 +205,7 @@ gives them something to do about their rank other than wait.
 
 ### A wasm connector
 
-1. Add the **`agentrq-connector`** topic to a public repository.
+1. Add the **`meshersh-connector`** topic to a public repository.
 2. License it MIT or Apache-2.0.
 3. Commit a `manifest.json` at the root, and attach the built component to a
    release.
@@ -242,7 +242,7 @@ at its root and names each release asset `<connector name>.wasm`:
 
 ### A remote MCP server
 
-Add the **`agentrq-remote-connector`** topic and a `remote-connector.json`:
+Add the **`meshersh-remote-connector`** topic and a `remote-connector.json`:
 
 ```json
 {
@@ -310,7 +310,7 @@ gh release create v0.2.0 dist/*.wasm --target main --generate-notes
 Only components belong in `connectors-manifest.json`. A remote MCP server has
 nothing to build, and the server installs a listed connector only from its
 release asset. List a remote server from its own repository instead, under
-`agentrq-remote-connector`. `build-release.mjs` refuses an index that lists a
+`meshersh-remote-connector`. `build-release.mjs` refuses an index that lists a
 remote server.
 
 ## License

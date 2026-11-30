@@ -159,7 +159,7 @@ test('releaseTargets refuses a remote manifest, which has nothing to build', asy
     'connectors-manifest.json': index('notion/manifest.json'),
     'notion/manifest.json': manifest('notion', { tools: [], remote: { url: 'https://mcp.notion.com/mcp' } }),
   })
-  await assert.rejects(() => releaseTargets(io.readText), /notion\/manifest.json describes a remote MCP server.*agentrq-remote-connector/)
+  await assert.rejects(() => releaseTargets(io.readText), /notion\/manifest.json describes a remote MCP server.*meshersh-remote-connector/)
 })
 
 test('buildRelease builds each connector against the real SDK into <name>.wasm', async () => {
