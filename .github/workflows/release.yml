@@ -8,11 +8,9 @@
 # server installs exactly that asset. Without a release the repository is
 # excluded with "No published release, so there is no component to install."
 #
-# The components are built against the real connectors-sdk from the
-# agentrq/connectors repository: the sdk/connectors-sdk here is a test double
-# whose export_connector! exports nothing. While that repository is private,
-# reading it needs a CONNECTORS_SDK_TOKEN secret with read access to its
-# contents; once it is public, the workflow's own token is enough.
+# The components are built against the real mesher-sdk from the public
+# agentrq/mesher-sdks repository: the sdk/connectors-sdk here is a test double
+# whose export_connector! exports nothing.
 name: Release
 
 on:
@@ -61,24 +59,21 @@ concurrency:
 
 jobs:
   build:
-    # A pull request from a fork gets no secrets, so it cannot read the real SDK.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check out the real connectors-sdk
+      - name: Check out the real mesher-sdk
         uses: actions/checkout@v4
         with:
-          repository: agentrq/connectors
-          token: ${{ secrets.CONNECTORS_SDK_TOKEN || github.token }}
-          path: _connectors
+          repository: agentrq/mesher-sdks
+          path: _sdks
 
-      # The toolchain agentrq/connectors pins, with the target the server runs.
+      # The toolchain agentrq/mesher-sdks pins, with the target the server runs.
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: '1.99'
+          toolchain: '1.100'
           targets: wasm32-wasip2
 
       - uses: actions/setup-node@v4
@@ -86,7 +81,7 @@ jobs:
           node-version: '22'
 
       - name: Build the components
-        run: node scripts/build-release.mjs --sdk _connectors/sdk/connectors-sdk --out dist
+        run: node scripts/build-release.mjs --sdk _sdks/crates/mesher-sdk --out dist
 
       - uses: actions/upload-artifact@v4
         with:

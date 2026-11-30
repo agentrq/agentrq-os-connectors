@@ -47,7 +47,9 @@ jobs:
           node-version: '22'
 
       - name: Verify the builder before trusting its output
-        run: npm test
+        run: |
+          npm test
+          npm run coverage
 
       - name: Rebuild the catalogue
         id: build
@@ -66,8 +68,11 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           # Main is covered by a ruleset that requires changes through a pull
           # request, so the bot can no longer push to main directly. Open a
-          # branch PR and merge it straight away: the ruleset asks for no
-          # reviewers and no required checks, so the merge is immediate.
+          # branch PR and merge it straight away: the builder tests and coverage
+          # already passed above, the diff only touches the generated catalogue
+          # files (which CI and Test ignore), and a PR opened with GITHUB_TOKEN
+          # does not start pull_request workflows on its own (calling
+          # `gh pr checks --watch` therefore fails with "no checks reported").
           branch="chore/update-catalogue/${{ github.run_id }}"
           # A run cancelled mid-way (a newer run cancels the older one) can
           # leave a stale PR behind; close those first so they never pile up.
@@ -84,15 +89,7 @@ jobs:
           gh pr create --title 'chore: update the connector catalogue' \
             --body 'Automated rebuild of the public connector catalogue.' \
             --head "$branch" --base main
-          # Merge only once CI is green on the PR, so main never takes a red
-          # catalogue. Waiting also keeps the branch alive while CI runs, so
-          # checkout works and the runs complete instead of failing.
-          if gh pr checks "$branch" --watch --interval 30; then
-            gh pr merge --merge --delete-branch "$branch"
-          else
-            echo 'Catalogue PR checks failed; leaving the PR open.'
-            exit 1
-          fi
+          gh pr merge --merge --delete-branch "$branch"
 
       - name: Report
         run: |

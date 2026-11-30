@@ -2,8 +2,14 @@ name: CI
 
 on:
   pull_request:
+    paths-ignore:
+      - 'connectors.json'
+      - 'excluded-connectors.json'
   push:
     branches: [main]
+    paths-ignore:
+      - 'connectors.json'
+      - 'excluded-connectors.json'
   # Auto-merge dispatches it after a merge (automerge.yml).
   workflow_dispatch:
 
@@ -14,12 +20,13 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        connector: [gcal, gdocs, gdrive, gforms, github, github-pat, gitlab, gitlab-pat, gmail, gsheets, gslides, gtasks, outlook-mail]
+        connector: [gcal, gcontacts, gdocs, gdrive, gforms, github, github-pat, gitlab, gitlab-pat, gmail, gsheets, gslides, gtasks, outlook-mail]
     steps:
       - uses: actions/checkout@v4
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: '1.100'
           components: llvm-tools-preview
 
       - uses: taiki-e/install-action@v2
@@ -44,7 +51,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.100'
 
       - name: Formatting
         working-directory: sdk/connectors-sdk

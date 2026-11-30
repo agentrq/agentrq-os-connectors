@@ -698,7 +698,7 @@ fn run_update_question<T: Transport>(
     let mut item_map = serde_json::Map::with_capacity(4);
     if let Some(item_id) = item.get("itemId") {
         item_map.insert("itemId".to_string(), item_id.clone());
-    } // coverage: exclude — defensive: the Forms API always returns itemId for items
+    }
     if let Some(title) = input.title {
         item_map.insert("title".to_string(), json!(title));
     }
@@ -1432,6 +1432,34 @@ mod tests {
         assert_eq!(update["location"]["index"], 0);
         assert_eq!(update["updateMask"], "description");
         assert!(update["item"].get("questionItem").is_none());
+    }
+
+    #[test]
+    fn updates_a_question_without_an_item_id() {
+        let body = r#"{"formId":"f1","info":{"title":"Survey"},"items":[
+            {"title":"Your name","questionItem":{"question":{"textQuestion":{"paragraph":false}}}}
+        ]}"#;
+        let updated_form = r#"{"form":{"formId":"f1","info":{"title":"Survey"},"items":[
+            {"title":"Full name","questionItem":{"question":{"textQuestion":{"paragraph":false}}}}
+        ]}}"#;
+        let api = client(&[
+            ((Method::Get, FORM_URL), 200, body),
+            ((Method::Post, BATCH_URL), 200, updated_form),
+        ]);
+
+        let response = run_tool(
+            &api,
+            "updateQuestion",
+            r#"{"formId":"f1","question":"Your name","title":"Full name"}"#,
+        )
+        .unwrap();
+        let answered: Value = serde_json::from_str(structured(&response)).unwrap();
+        assert_eq!(answered["title"], "Full name");
+
+        let bodies = seen_bodies(&api);
+        assert_eq!(bodies.len(), 1);
+        let update = &bodies[0]["requests"][0]["updateItem"];
+        assert!(update["item"].get("itemId").is_none());
     }
 
     #[test]

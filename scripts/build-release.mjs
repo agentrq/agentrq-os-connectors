@@ -13,10 +13,12 @@
  *
  * `sdk/connectors-sdk` in this repository is a host-side test double: its
  * `export_connector!` exports nothing, so a component built against it would
- * install and then do nothing. The real SDK lives in `agentrq/connectors`. Each
- * connector is therefore copied to a staging directory, its `connectors-sdk`
- * dependency is pointed at the real one, and it is built there, leaving the
- * working tree (and the shim the tests use) untouched.
+ * install and then do nothing. The real SDK is `mesher-sdk` in
+ * `agentrq/mesher-sdks`. Each connector is therefore copied to a staging
+ * directory, its `connectors-sdk` dependency is pointed at the real `mesher-sdk`
+ * (keeping the `connectors_sdk` crate alias via `package = "mesher-sdk"`), and
+ * it is built there, leaving the working tree (and the shim the tests use)
+ * untouched.
  *
  * ## Why it refuses a remote manifest
  *
@@ -91,10 +93,10 @@ export function artifactFile(crate) {
   return `${crate.replaceAll('-', '_')}.wasm`
 }
 
-/** A `Cargo.toml` whose `connectors-sdk` is the real SDK at `sdkPath`. */
+/** A `Cargo.toml` whose `connectors-sdk` is the real `mesher-sdk` at `sdkPath`. */
 export function useRealSdk(cargoToml, sdkPath, dir) {
   if (!SDK_DEPENDENCY.test(cargoToml)) throw new Error(`${dir}/Cargo.toml has no connectors-sdk dependency to replace.`)
-  return cargoToml.replace(SDK_DEPENDENCY, `connectors-sdk = { path = ${JSON.stringify(sdkPath)} }`)
+  return cargoToml.replace(SDK_DEPENDENCY, `connectors-sdk = { package = "mesher-sdk", path = ${JSON.stringify(sdkPath)} }`)
 }
 
 /** Whether `bytes` starts like a component rather than a core module. */
@@ -136,7 +138,7 @@ export const nodeIo = {
  * compiled once rather than once per connector.
  */
 export async function buildRelease({ root = '.', sdk, out = 'dist', cargo = env.CARGO ?? 'cargo', io = nodeIo, log = console.log }) {
-  if (!sdk) throw new Error('Pass --sdk with the path to the real connectors-sdk (sdk/connectors-sdk of agentrq/connectors).')
+  if (!sdk) throw new Error('Pass --sdk with the path to the real mesher-sdk (crates/mesher-sdk of agentrq/mesher-sdks).')
   const sdkPath = resolve(sdk)
   const targets = await releaseTargets((path) => io.readText(join(root, path)))
   const work = await io.tempDir()

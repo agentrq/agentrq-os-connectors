@@ -1188,7 +1188,7 @@ mod tests {
             let mut stub = Stub::of(&[]);
             let malformed = call(tool, "{oops", &mut stub);
             assert!(
-                matches!(&malformed, Err(ConnectorError::InvalidInput(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+                matches!(&malformed, Err(ConnectorError::InvalidInput(_))),
                 "{tool}: {malformed:?}"
             );
             assert!(stub.seen.is_empty(), "{tool}: sent a request for bad input");
@@ -1197,7 +1197,7 @@ mod tests {
         let mut stub = Stub::of(&[]);
         let missing = call("getValues", r#"{"spreadsheetId":"abc"}"#, &mut stub);
         assert!(
-            matches!(&missing, Err(ConnectorError::InvalidInput(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(&missing, Err(ConnectorError::InvalidInput(_))),
             "{missing:?}"
         );
 
@@ -1231,7 +1231,7 @@ mod tests {
             let mut stub = Stub::of(&[response(200, "<html>")]);
             let garbled = call(tool, body, &mut stub);
             assert!(
-                matches!(&garbled, Err(ConnectorError::Upstream(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+                matches!(&garbled, Err(ConnectorError::Upstream(_))),
                 "{tool}: {garbled:?}"
             );
         }
@@ -1286,7 +1286,7 @@ mod tests {
         assert_eq!(refused.structured, None);
         let garbled = answer(&response(200, "<html>"));
         assert!(
-            matches!(&garbled, Err(ConnectorError::Upstream(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(&garbled, Err(ConnectorError::Upstream(_))),
             "{garbled:?}"
         );
     }
