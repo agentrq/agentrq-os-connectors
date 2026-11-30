@@ -111,9 +111,9 @@ test('artifactFile names the file cargo writes for a cdylib', () => {
   assert.equal(artifactFile('gcal'), 'gcal.wasm')
 })
 
-test('useRealSdk points connectors-sdk at the real SDK and touches nothing else', () => {
-  const swapped = useRealSdk(cargoToml('gcal'), '/sdk/connectors-sdk', 'gcal')
-  assert.match(swapped, /^connectors-sdk = \{ path = "\/sdk\/connectors-sdk" \}$/m)
+test('useRealSdk points connectors-sdk at the real mesher-sdk and touches nothing else', () => {
+  const swapped = useRealSdk(cargoToml('gcal'), '/sdk/mesher-sdk', 'gcal')
+  assert.match(swapped, /^connectors-sdk = \{ package = "mesher-sdk", path = "\/sdk\/mesher-sdk" \}$/m)
   assert.equal(swapped.replace(/^connectors-sdk = .*$/m, ''), cargoToml('gcal').replace(/^connectors-sdk = .*$/m, ''))
   assert.throws(() => useRealSdk('[package]\nname = "x"\n', '/sdk', 'x'), /x\/Cargo.toml has no connectors-sdk dependency/)
 })
@@ -173,7 +173,7 @@ test('buildRelease builds each connector against the real SDK into <name>.wasm',
   })
   const logs = []
 
-  const built = await buildRelease({ root: 'repo', sdk: '/sdk/connectors-sdk', out: 'dist', cargo: 'cargo', io, log: (line) => logs.push(line) })
+  const built = await buildRelease({ root: 'repo', sdk: '/sdk/mesher-sdk', out: 'dist', cargo: 'cargo', io, log: (line) => logs.push(line) })
 
   assert.deepEqual(built, [
     { name: 'gcal', asset: 'dist/gcal.wasm', size: COMPONENT.length },
@@ -181,7 +181,7 @@ test('buildRelease builds each connector against the real SDK into <name>.wasm',
   ])
   assert.deepEqual(fs.get('dist/github-pat.wasm'), COMPONENT, 'the asset is named after the connector, not the crate file')
   assert.equal(fs.get('/work/src/gcal/src/lib.rs'), '// gcal', 'the connector is built from a staged copy')
-  assert.match(fs.get('/work/src/gcal/Cargo.toml'), /connectors-sdk = \{ path = "\/sdk\/connectors-sdk" \}/)
+  assert.match(fs.get('/work/src/gcal/Cargo.toml'), /connectors-sdk = \{ package = "mesher-sdk", path = "\/sdk\/mesher-sdk" \}/)
   assert.equal(fs.get('repo/gcal/Cargo.toml'), cargoToml('gcal'), 'the working tree keeps the shim')
   assert.deepEqual(calls[0], [
     'cargo', 'build', '--release', '--target', TARGET,

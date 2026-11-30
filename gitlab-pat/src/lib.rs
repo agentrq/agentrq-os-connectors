@@ -2264,7 +2264,7 @@ mod tests {
 
             // Assert: invalid input, and nothing was sent.
             assert!(
-                matches!(result, Err(ConnectorError::InvalidInput(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+                matches!(result, Err(ConnectorError::InvalidInput(_))),
                 "{tool}: {result:?}"
             );
             assert!(stub.seen.is_empty(), "{tool} sent a request");
@@ -2394,7 +2394,7 @@ mod tests {
         );
         let garbled = answer(&response(200, "<html>"));
         assert!(
-            matches!(garbled, Err(ConnectorError::Upstream(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(garbled, Err(ConnectorError::Upstream(_))),
             "{garbled:?}"
         );
     }
@@ -2402,7 +2402,7 @@ mod tests {
     /// Asserts the call failed because an API response was not JSON.
     fn assert_garbled(result: &Result<ToolResponse, ConnectorError>) {
         assert!(
-            matches!(result, Err(ConnectorError::Upstream(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(result, Err(ConnectorError::Upstream(_))),
             "{result:?}"
         );
     }

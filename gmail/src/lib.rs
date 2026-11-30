@@ -1987,7 +1987,7 @@ mod tests {
     #[test]
     fn converts_connector_errors_to_tool_input_errors() {
         let error = ToolError::from(ConnectorError::InvalidInput("bad".into()));
-        assert!(matches!(error, ToolError::Input(_))); // coverage: exclude — matches! false arm is unreachable in a passing test
+        assert!(matches!(error, ToolError::Input(_)));
     }
 
     #[test]
@@ -2894,7 +2894,7 @@ mod tests {
     fn rejects_bad_input() {
         let mut script = Script::new();
         let error = script.call("searchEmails", "{}").unwrap_err();
-        assert!(matches!(error, ConnectorError::InvalidInput(_))); // coverage: exclude — matches! false arm is unreachable in a passing test
+        assert!(matches!(error, ConnectorError::InvalidInput(_)));
         assert!(script.seen.is_empty());
         // Every dispatch arm parses the body with `request.json()?`: malformed
         // JSON must fail input validation before anything is sent.
@@ -2914,7 +2914,7 @@ mod tests {
         ] {
             let mut script = Script::new();
             let error = script.call(tool, "{oops").unwrap_err();
-            assert!(matches!(error, ConnectorError::InvalidInput(_)), "{tool}"); // coverage: exclude — matches! false arm is unreachable in a passing test
+            assert!(matches!(error, ConnectorError::InvalidInput(_)), "{tool}");
             assert!(script.seen.is_empty(), "{tool} sent nothing");
         }
     }
@@ -2958,21 +2958,21 @@ mod tests {
             r#"{{"to":["a@b.c"],"subject":"s","body":"b","attachments":{bad_attachment}}}"#
         );
         let error = script.call("sendEmail", &body).unwrap_err();
-        assert!(matches!(error, ConnectorError::InvalidInput(_))); // coverage: exclude — matches! false arm is unreachable in a passing test
+        assert!(matches!(error, ConnectorError::InvalidInput(_)));
         assert!(script.seen.is_empty());
 
         // replyToEmail reads the original first, then fails building the MIME.
         let mut script = Script::new().will_answer(ok(&metadata_fixture()));
         let body = format!(r#"{{"messageId":"m1","body":"b","attachments":{bad_attachment}}}"#);
         let error = script.call("replyToEmail", &body).unwrap_err();
-        assert!(matches!(error, ConnectorError::InvalidInput(_))); // coverage: exclude — matches! false arm is unreachable in a passing test
+        assert!(matches!(error, ConnectorError::InvalidInput(_)));
         assert_eq!(script.seen.len(), 1);
 
         // saveDraft with no in-reply-to also builds before sending.
         let mut script = Script::new();
         let body = format!(r#"{{"body":"b","attachments":{bad_attachment}}}"#);
         let error = script.call("saveDraft", &body).unwrap_err();
-        assert!(matches!(error, ConnectorError::InvalidInput(_))); // coverage: exclude — matches! false arm is unreachable in a passing test
+        assert!(matches!(error, ConnectorError::InvalidInput(_)));
         assert!(script.seen.is_empty());
     }
 

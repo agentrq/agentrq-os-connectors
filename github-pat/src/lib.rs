@@ -1557,7 +1557,7 @@ mod tests {
         );
 
         // Assert: the shape error surfaces as a connector error.
-        assert!(matches!(failed, Err(ConnectorError::Upstream(_)))); // coverage: exclude — matches! false arm is unreachable in a passing test
+        assert!(matches!(failed, Err(ConnectorError::Upstream(_))));
     }
 
     #[test]
@@ -1573,7 +1573,7 @@ mod tests {
         );
 
         // Assert: the shape error surfaces as a connector error.
-        assert!(matches!(failed, Err(ConnectorError::Upstream(_)))); // coverage: exclude — matches! false arm is unreachable in a passing test
+        assert!(matches!(failed, Err(ConnectorError::Upstream(_))));
     }
 
     #[test]
@@ -2282,7 +2282,7 @@ mod tests {
             let mut stub = Stub::of(&[]);
             let rejected = call(tool, "{oops", &mut stub);
             assert!(
-                matches!(rejected, Err(ConnectorError::InvalidInput(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+                matches!(rejected, Err(ConnectorError::InvalidInput(_))),
                 "{tool}: {rejected:?}"
             );
             assert!(stub.seen.is_empty(), "{tool} sent a request");
@@ -2310,7 +2310,7 @@ mod tests {
         );
         let garbled = answer(&response(200, "<html>"));
         assert!(
-            matches!(garbled, Err(ConnectorError::Upstream(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(garbled, Err(ConnectorError::Upstream(_))),
             "{garbled:?}"
         );
     }
@@ -2402,7 +2402,7 @@ mod tests {
             let mut stub = Stub::of(responses);
             let failed = call(tool, body, &mut stub);
             assert!(
-                matches!(failed, Err(ConnectorError::Upstream(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+                matches!(failed, Err(ConnectorError::Upstream(_))),
                 "{tool}: {failed:?}"
             );
         }
@@ -2432,7 +2432,7 @@ mod tests {
         ] {
             let failed = GithubPat::call_with(request(tool, body), &mut failing);
             assert!(
-                matches!(failed, Err(ConnectorError::Upstream(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+                matches!(failed, Err(ConnectorError::Upstream(_))),
                 "{tool}: {failed:?}"
             );
         }
@@ -2501,7 +2501,7 @@ mod tests {
             let mut stub = Stub::of(responses);
             let failed = call(tool, body, &mut stub);
             assert!(
-                matches!(failed, Err(ConnectorError::Upstream(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+                matches!(failed, Err(ConnectorError::Upstream(_))),
                 "{tool}: {failed:?}"
             );
         }

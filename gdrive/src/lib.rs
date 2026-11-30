@@ -1047,7 +1047,7 @@ mod tests {
 
         // Assert.
         assert!(
-            matches!(garbled, Err(ConnectorError::Upstream(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(garbled, Err(ConnectorError::Upstream(_))),
             "{garbled:?}"
         );
 
@@ -1056,7 +1056,7 @@ mod tests {
 
         // Assert.
         assert!(
-            matches!(missing, Err(ConnectorError::InvalidInput(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(missing, Err(ConnectorError::InvalidInput(_))),
             "{missing:?}"
         );
     }
@@ -1154,7 +1154,7 @@ mod tests {
         // Arrange/Act/Assert: not JSON.
         let garbled = parse_read_metadata(&ok_json("<html>"));
         assert!(
-            matches!(garbled, Err(ConnectorError::Upstream(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(garbled, Err(ConnectorError::Upstream(_))),
             "{garbled:?}"
         );
     }
@@ -1286,7 +1286,7 @@ mod tests {
 
             // Assert.
             assert!(
-                matches!(bad, Err(ConnectorError::InvalidInput(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+                matches!(bad, Err(ConnectorError::InvalidInput(_))),
                 "{tool}: {bad:?}"
             );
             assert!(stub.seen.is_empty(), "{tool}");
@@ -1319,7 +1319,7 @@ mod tests {
         );
         let garbled = answer(&response(200, "<html>"));
         assert!(
-            matches!(garbled, Err(ConnectorError::Upstream(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(garbled, Err(ConnectorError::Upstream(_))),
             "{garbled:?}"
         );
     }

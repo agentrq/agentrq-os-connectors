@@ -1100,7 +1100,7 @@ mod tests {
 
         // Assert.
         assert!(
-            matches!(missing, Err(ConnectorError::Upstream(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(missing, Err(ConnectorError::Upstream(_))),
             "{missing:?}"
         );
 
@@ -1112,7 +1112,7 @@ mod tests {
 
         // Assert: nothing was sent.
         assert!(
-            matches!(bad, Err(ConnectorError::InvalidInput(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(bad, Err(ConnectorError::InvalidInput(_))),
             "{bad:?}"
         );
         assert!(stub.seen.is_empty());
@@ -1236,7 +1236,7 @@ mod tests {
 
         // Assert.
         assert!(
-            matches!(garbled, Err(ConnectorError::Upstream(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(garbled, Err(ConnectorError::Upstream(_))),
             "{garbled:?}"
         );
     }
@@ -1480,7 +1480,7 @@ mod tests {
 
         // Assert.
         assert!(
-            matches!(missing, Err(ConnectorError::Upstream(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(missing, Err(ConnectorError::Upstream(_))),
             "{missing:?}"
         );
 
@@ -1620,7 +1620,7 @@ mod tests {
 
         // Assert.
         assert!(
-            matches!(bad, Err(ConnectorError::InvalidInput(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(bad, Err(ConnectorError::InvalidInput(_))),
             "{bad:?}"
         );
         assert!(stub.seen.is_empty());
@@ -1783,7 +1783,7 @@ mod tests {
         // Act: bad input never reaches the sender.
         let bad = call("addImage", r#"{"presentation_id":"deck1"}"#, &mut stub);
         assert!(
-            matches!(bad, Err(ConnectorError::InvalidInput(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(bad, Err(ConnectorError::InvalidInput(_))),
             "{bad:?}"
         );
     }
@@ -1995,11 +1995,11 @@ mod tests {
 
         // Assert: both rejected, neither mutated.
         assert!(
-            matches!(missing, Err(ConnectorError::InvalidInput(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(missing, Err(ConnectorError::InvalidInput(_))),
             "{missing:?}"
         );
         assert!(
-            matches!(duplicate, Err(ConnectorError::InvalidInput(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(duplicate, Err(ConnectorError::InvalidInput(_))),
             "{duplicate:?}"
         );
         assert_eq!(
@@ -2111,7 +2111,7 @@ mod tests {
 
         // Assert.
         assert!(
-            matches!(missing, Err(ConnectorError::Upstream(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(missing, Err(ConnectorError::Upstream(_))),
             "{missing:?}"
         );
 
@@ -2177,7 +2177,7 @@ mod tests {
 
         // Assert.
         assert!(
-            matches!(missing, Err(ConnectorError::InvalidInput(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(missing, Err(ConnectorError::InvalidInput(_))),
             "{missing:?}"
         );
         assert!(stub.seen.is_empty());
@@ -2209,7 +2209,7 @@ mod tests {
             let mut stub = Stub::of(&[]);
             let bad = call(tool, "{oops", &mut stub);
             assert!(
-                matches!(bad, Err(ConnectorError::InvalidInput(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+                matches!(bad, Err(ConnectorError::InvalidInput(_))),
                 "{tool}: {bad:?}"
             );
             assert!(
@@ -2230,7 +2230,7 @@ mod tests {
         );
         let garbled = answer(&response(200, "<html>"));
         assert!(
-            matches!(garbled, Err(ConnectorError::Upstream(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(garbled, Err(ConnectorError::Upstream(_))),
             "{garbled:?}"
         );
     }
@@ -2350,7 +2350,7 @@ mod tests {
             let mut stub = Stub::of(&[response(200, "<html>")]);
             let garbled = call(tool, body, &mut stub);
             assert!(
-                matches!(garbled, Err(ConnectorError::Upstream(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+                matches!(garbled, Err(ConnectorError::Upstream(_))),
                 "{tool}: {garbled:?}"
             );
         }
@@ -2366,7 +2366,7 @@ mod tests {
             &mut stub,
         );
         assert!(
-            matches!(garbled, Err(ConnectorError::Upstream(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(garbled, Err(ConnectorError::Upstream(_))),
             "{garbled:?}"
         );
     }

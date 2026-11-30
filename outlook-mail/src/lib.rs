@@ -1568,7 +1568,7 @@ mod tests {
     #[test]
     fn converts_connector_errors_to_tool_input_errors() {
         let error: ToolError = ConnectorError::InvalidInput("bad".into()).into();
-        assert!(matches!(error, ToolError::Input(_))); // coverage: exclude — matches! false arm is unreachable in a passing test
+        assert!(matches!(error, ToolError::Input(_)));
     }
 
     #[test]
@@ -1808,7 +1808,7 @@ mod tests {
             r#"{"to":["b@x.test"],"subject":"Hi","body":"Hello","bodyType":"markdown"}"#,
         );
         let error = result.unwrap_err();
-        assert!(matches!(error, ConnectorError::InvalidInput(_))); // coverage: exclude — matches! false arm is unreachable in a passing test
+        assert!(matches!(error, ConnectorError::InvalidInput(_)));
     }
 
     #[test]
@@ -1819,7 +1819,7 @@ mod tests {
             r#"{"to":["b@x.test"],"subject":"Hi","body":"Hello","attachments":[{"filename":"n.txt","mimeType":"text/plain","contentBase64":"!!!"}]}"#,
         );
         let error = result.unwrap_err();
-        assert!(matches!(error, ConnectorError::InvalidInput(_))); // coverage: exclude — matches! false arm is unreachable in a passing test
+        assert!(matches!(error, ConnectorError::InvalidInput(_)));
     }
 
     #[test]
@@ -1970,7 +1970,7 @@ mod tests {
         let mut script = Script::new();
         let result = script.call("saveDraft", r#"{"body":"x","bodyType":"bogus"}"#);
         let error = result.unwrap_err();
-        assert!(matches!(error, ConnectorError::InvalidInput(_))); // coverage: exclude — matches! false arm is unreachable in a passing test
+        assert!(matches!(error, ConnectorError::InvalidInput(_)));
     }
 
     #[test]
@@ -2082,7 +2082,7 @@ mod tests {
             r#"{"action":"explode","messageIds":["m1"]}"#,
         );
         let error = result.unwrap_err();
-        assert!(matches!(error, ConnectorError::InvalidInput(_))); // coverage: exclude — matches! false arm is unreachable in a passing test
+        assert!(matches!(error, ConnectorError::InvalidInput(_)));
         let result = script.call(
             "organizeMessage",
             r#"{"action":"move","messageIds":["m1"]}"#,
@@ -2286,7 +2286,7 @@ mod tests {
             r#"{"messageId":"m1","body":"x","attachments":[{"filename":"n.txt","mimeType":"text/plain","contentBase64":"!!!"}]}"#,
         );
         let error = result.unwrap_err();
-        assert!(matches!(error, ConnectorError::InvalidInput(_))); // coverage: exclude — matches! false arm is unreachable in a passing test
+        assert!(matches!(error, ConnectorError::InvalidInput(_)));
     }
 
     #[test]
@@ -2318,7 +2318,7 @@ mod tests {
             r#"{"body":"x","bodyType":"bogus","inReplyToMessageId":"m1"}"#,
         );
         let error = result.unwrap_err();
-        assert!(matches!(error, ConnectorError::InvalidInput(_))); // coverage: exclude — matches! false arm is unreachable in a passing test
+        assert!(matches!(error, ConnectorError::InvalidInput(_)));
 
         // The reply-draft PATCH fails.
         let mut script = Script::new()
@@ -2360,7 +2360,7 @@ mod tests {
             r#"{"subject":"Hi","attachments":[{"filename":"n.txt","mimeType":"text/plain","contentBase64":"!!!"}]}"#,
         );
         let error = result.unwrap_err();
-        assert!(matches!(error, ConnectorError::InvalidInput(_))); // coverage: exclude — matches! false arm is unreachable in a passing test
+        assert!(matches!(error, ConnectorError::InvalidInput(_)));
     }
 
     #[test]
@@ -2432,7 +2432,7 @@ mod tests {
         ] {
             let mut script = Script::new();
             let error = script.call(tool, "{oops").unwrap_err();
-            assert!(matches!(error, ConnectorError::InvalidInput(_)), "{tool}"); // coverage: exclude — matches! false arm is unreachable in a passing test
+            assert!(matches!(error, ConnectorError::InvalidInput(_)), "{tool}");
             assert!(script.seen.is_empty(), "{tool} sent nothing");
         }
     }

@@ -963,7 +963,7 @@ mod tests {
 
         // Assert: an upstream contract break is a call error.
         assert!(
-            matches!(garbled, Err(ConnectorError::Upstream(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(garbled, Err(ConnectorError::Upstream(_))),
             "{garbled:?}"
         );
 
@@ -976,7 +976,7 @@ mod tests {
 
         // Assert.
         assert!(
-            matches!(garbled, Err(ConnectorError::Upstream(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+            matches!(garbled, Err(ConnectorError::Upstream(_))),
             "{garbled:?}"
         );
 
@@ -1477,7 +1477,7 @@ mod tests {
 
             // Assert.
             assert!(
-                matches!(refused, Err(ConnectorError::InvalidInput(_))), // coverage: exclude — matches! false arm is unreachable in a passing test
+                matches!(refused, Err(ConnectorError::InvalidInput(_))),
                 "{tool} {body}: {refused:?}"
             );
         }
