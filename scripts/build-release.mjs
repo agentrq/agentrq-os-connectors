@@ -26,7 +26,7 @@
  * a listed connector only from its release asset. Listing one in the index would
  * leave a connector that cannot be installed, so this fails rather than publish
  * a release the catalogue then rejects. A remote MCP server is published from
- * its own repository, under the `meshersh-remote-connector` topic.
+ * its own repository, under the `mesher-remote-connector` topic.
  *
  * Every side effect is an argument, so the whole of it is testable without
  * cargo, a network or the real SDK.
@@ -69,7 +69,7 @@ export async function releaseTargets(readText) {
     if (remote) {
       throw new Error(
         `${path} describes a remote MCP server, which has no component to release. ` +
-          `Remove it from ${INDEX_FILE} and publish it under the meshersh-remote-connector topic instead.`,
+          `Remove it from ${INDEX_FILE} and publish it under the mesher-remote-connector topic instead.`,
       )
     }
 
