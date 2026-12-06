@@ -28,10 +28,12 @@ import {
   CATALOG_TOPIC,
   EXCLUDED_FILE,
   INDEX_FILE,
+  LEGACY_TOPICS,
   MANIFEST_FILE,
   REMOTE_FILE,
   REMOTE_TOPIC,
   SCHEMA_VERSION,
+  SEARCHED_TOPICS,
   STAR_BUCKETS,
   TOPICS,
   WEIGHTS,
@@ -59,6 +61,7 @@ import {
   toRepo,
   toRow,
   verifyRelease,
+  withAliases,
 } from '../scripts/build-index.mjs'
 
 const SCRIPT_PATH = fileURLToPath(new URL('../scripts/build-index.mjs', import.meta.url))
@@ -205,6 +208,27 @@ test('buildQuery searches public repositories only, by topic or by slice', () =>
   assert.deepEqual(TOPICS, [CATALOG_TOPIC, REMOTE_TOPIC])
 })
 
+// The topics' names before the rename, spelled out so a typo in the module
+// cannot hide behind the constant.
+const OLD_CATALOG_TOPIC = 'meshersh-connector'
+const OLD_REMOTE_TOPIC = 'meshersh-remote-connector'
+const EVERY_TOPIC = [CATALOG_TOPIC, REMOTE_TOPIC, OLD_CATALOG_TOPIC, OLD_REMOTE_TOPIC].sort()
+
+test('the topics are the mesher names, and the former names map onto them', () => {
+  assert.equal(CATALOG_TOPIC, 'mesher-connector')
+  assert.equal(REMOTE_TOPIC, 'mesher-remote-connector')
+  assert.deepEqual([...LEGACY_TOPICS], [[OLD_CATALOG_TOPIC, CATALOG_TOPIC], [OLD_REMOTE_TOPIC, REMOTE_TOPIC]])
+  assert.deepEqual(SEARCHED_TOPICS, [CATALOG_TOPIC, REMOTE_TOPIC, OLD_CATALOG_TOPIC, OLD_REMOTE_TOPIC])
+})
+
+test('withAliases carries each catalogue topic under both names, whichever the repository holds', () => {
+  assert.deepEqual(withAliases([OLD_CATALOG_TOPIC, 'gmail']), [CATALOG_TOPIC, OLD_CATALOG_TOPIC, 'gmail'].sort())
+  assert.deepEqual(withAliases([REMOTE_TOPIC]), [REMOTE_TOPIC, OLD_REMOTE_TOPIC].sort())
+  assert.deepEqual(withAliases([REMOTE_TOPIC, OLD_REMOTE_TOPIC, 'x', 'x']), [REMOTE_TOPIC, OLD_REMOTE_TOPIC, 'x'].sort())
+  assert.deepEqual(withAliases(['zeta', 'alpha']), ['alpha', 'zeta'], 'other topics are only sorted')
+  assert.deepEqual(withAliases([]), [])
+})
+
 test('searchUrl asks for full pages, most starred first', () => {
   const url = new URL(searchUrl('topic:x', 3))
   assert.equal(url.origin + url.pathname, 'https://api.github.com/search/repositories')
@@ -226,7 +250,8 @@ test('toRepo keeps what the catalogue shows and what it ranks on', () => {
   assert.equal(repo.stars, 10)
   assert.equal(repo.defaultBranch, 'main')
   assert.equal(repo.isRemote, false)
-  assert.deepEqual(repo.topics, [CATALOG_TOPIC, 'gmail'].sort())
+  assert.deepEqual(repo.topics, [CATALOG_TOPIC, OLD_CATALOG_TOPIC, 'gmail'].sort())
+  assert.deepEqual(repo.repo.topics, repo.topics, 'the row a server reads carries both names')
 })
 
 test('toRepo fills in what a sparse search result leaves out', () => {
@@ -253,6 +278,8 @@ test('toRepo survives a result with nothing in it at all', () => {
 test('a repository with only the remote topic is a remote connector', () => {
   assert.equal(repoOf({ topics: [REMOTE_TOPIC] }).isRemote, true)
   assert.equal(repoOf({ topics: [REMOTE_TOPIC, CATALOG_TOPIC] }).isRemote, false, 'a repository that ships a component is one')
+  assert.equal(repoOf({ topics: [OLD_REMOTE_TOPIC] }).isRemote, true, 'the former name still counts')
+  assert.equal(repoOf({ topics: [OLD_REMOTE_TOPIC, OLD_CATALOG_TOPIC] }).isRemote, false)
 })
 
 test('searchRepos runs one query per topic when everything fits under the cap', async () => {
@@ -261,7 +288,21 @@ test('searchRepos runs one query per topic when everything fits under the cap', 
 
   assert.equal(repos.length, 1)
   assert.equal(truncated, false)
-  assert.deepEqual(github.calls.map((c) => c.query), [buildQuery(CATALOG_TOPIC), buildQuery(REMOTE_TOPIC)])
+  assert.deepEqual(
+    github.calls.map((c) => c.query),
+    [buildQuery(CATALOG_TOPIC), buildQuery(REMOTE_TOPIC), buildQuery(OLD_CATALOG_TOPIC), buildQuery(OLD_REMOTE_TOPIC)],
+  )
+})
+
+test('searchRepos still finds a repository tagged only with a former topic name', async () => {
+  const github = fakeGitHub({
+    itemsFor: (query) => (query.startsWith(`topic:${OLD_CATALOG_TOPIC} `) ? [item({ topics: [OLD_CATALOG_TOPIC] })] : []),
+  })
+  const { repos } = await searchRepos(github.fetchJson)
+
+  assert.equal(repos.length, 1)
+  assert.deepEqual(repos[0].repo.topics, [CATALOG_TOPIC, OLD_CATALOG_TOPIC].sort())
+  assert.equal(repos[0].isRemote, false)
 })
 
 test('searchRepos pages through a topic, reusing the response that counted it', async () => {
@@ -306,7 +347,7 @@ test('searchRepos keeps one row for a repository carrying both topics', async ()
   const { repos } = await searchRepos(github.fetchJson)
 
   assert.equal(repos.length, 1)
-  assert.deepEqual(repos[0].topics, [CATALOG_TOPIC, REMOTE_TOPIC].sort())
+  assert.deepEqual(repos[0].topics, EVERY_TOPIC)
   assert.equal(repos[0].isRemote, false)
 })
 
@@ -320,7 +361,7 @@ test('searchRepos unions the topics when the two searches disagree', async () =>
   const { repos } = await searchRepos(github.fetchJson)
 
   assert.equal(repos.length, 1)
-  assert.deepEqual(repos[0].topics, [CATALOG_TOPIC, REMOTE_TOPIC].sort())
+  assert.deepEqual(repos[0].topics, EVERY_TOPIC)
   assert.equal(repos[0].isRemote, false)
 })
 

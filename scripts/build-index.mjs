@@ -6,9 +6,9 @@
  * The public connector catalogue, and how it is built.
  *
  * A connector is an MCP server compiled to a wasm component, published by adding
- * the `meshersh-connector` topic to a GitHub repository and attaching the
+ * the `mesher-connector` topic to a GitHub repository and attaching the
  * component to a release. A remote MCP server is published the same way under
- * `meshersh-remote-connector`. Anyone may publish either; there is no registry to
+ * `mesher-remote-connector`. Anyone may publish either; there is no registry to
  * run and nobody arbitrating a namespace, which is why a row carries an owner, a
  * star count and a licence rather than a badge. **Discovery is not endorsement.**
  *
@@ -55,12 +55,43 @@ import {
 export { INDEX_FILE, MANIFEST_FILE, REMOTE_FILE, ACCEPTED_LICENSES }
 
 /** The topic that makes a repository findable as a wasm connector. */
-export const CATALOG_TOPIC = 'meshersh-connector'
+export const CATALOG_TOPIC = 'mesher-connector'
 
 /** The topic for a repository that publishes a remote MCP server instead. */
-export const REMOTE_TOPIC = 'meshersh-remote-connector'
+export const REMOTE_TOPIC = 'mesher-remote-connector'
 
 export const TOPICS = [CATALOG_TOPIC, REMOTE_TOPIC]
+
+/**
+ * The topics' former names, each mapped to the name that replaced it.
+ *
+ * Searched for one release so no repository drops out of the catalogue before
+ * its owner retags it, and written into each row beside the new name (see
+ * `withAliases`): a server still reading the old names lists the same rows as
+ * one reading the new. Remove after that release, and the aliases with it.
+ */
+export const LEGACY_TOPICS = new Map([
+  ['meshersh-connector', CATALOG_TOPIC],
+  ['meshersh-remote-connector', REMOTE_TOPIC],
+])
+
+/** Every topic the search covers: the current names, then the former ones. */
+export const SEARCHED_TOPICS = [...TOPICS, ...LEGACY_TOPICS.keys()]
+
+/**
+ * `topics`, sorted and without repeats, carrying each catalogue topic under
+ * both its current and its former name, whichever the repository holds.
+ */
+export function withAliases(topics) {
+  const all = new Set(topics)
+  for (const [legacy, current] of LEGACY_TOPICS) {
+    if (all.has(legacy) || all.has(current)) {
+      all.add(legacy)
+      all.add(current)
+    }
+  }
+  return [...all].sort()
+}
 
 /** GitHub's maximum page size, and its hard ceiling on any single search. */
 export const SEARCH_PAGE_SIZE = 100
@@ -126,7 +157,7 @@ export function toRepo(item) {
   const fullName = item?.full_name ?? ''
   const description = item?.description ?? ''
   const spdxId = item?.license?.spdx_id ?? ''
-  const topics = [...(item?.topics ?? [])].sort()
+  const topics = withAliases(item?.topics ?? [])
 
   return {
     fullName,
@@ -156,7 +187,7 @@ export function toRepo(item) {
 }
 
 /**
- * Every public repository with either topic, across as many searches as it takes.
+ * Every public repository with any topic searched, across as many searches as it takes.
  *
  * Reports `truncated` when the 1000-result ceiling genuinely could not be worked
  * around — a single star bucket of a single topic holding more than a thousand
@@ -168,7 +199,7 @@ export async function searchRepos(fetchJson) {
   const seen = new Map()
   let truncated = false
 
-  for (const topic of TOPICS) {
+  for (const topic of SEARCHED_TOPICS) {
     const first = await fetchJson(searchUrl(buildQuery(topic), 1))
     const total = first?.total_count ?? 0
 
@@ -195,7 +226,7 @@ export async function searchRepos(fetchJson) {
 /**
  * Keeps one entry per repository, with both topics if it carries both.
  *
- * A repository can hold both topics, and the two searches then return it twice.
+ * A repository can hold both topics, and every search for one returns it again.
  * Taking the second blindly would lose nothing today, but a repository seen as
  * remote-only in one pass and as a wasm connector in the other must end up
  * listed as both, or whichever search ran last decides what it is.
